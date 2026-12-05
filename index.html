@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Costeo de recetas</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F1F5F3;--surf:#FFFFFF;--ink:#16302A;--mut:#5B7168;--line:#D3DDD8;--pri:#1D6B58;--pri-ink:#FFFFFF;--acc:#F0A93B;--ok:#1D6B58;--bad:#B3392B;--okbg:#E2F1EB;--badbg:#F8E3DF;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F1B18;--surf:#17272A;--ink:#E6F0EC;--mut:#93ABA2;--line:#2B403B;--pri:#4FBF9F;--pri-ink:#0B1A16;--acc:#F0A93B;--ok:#6FD3B4;--bad:#F08A7C;--okbg:#1B3A31;--badbg:#44211C;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F1B18;--surf:#17272A;--ink:#E6F0EC;--mut:#93ABA2;--line:#2B403B;--pri:#4FBF9F;--pri-ink:#0B1A16;--acc:#F0A93B;--ok:#6FD3B4;--bad:#F08A7C;--okbg:#1B3A31;--badbg:#44211C;color-scheme:dark}
+*{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.5 Figtree,system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font:700 26px/1.1 'Bricolage Grotesque',Figtree,sans-serif;margin:0;letter-spacing:-.01em}
+h2{font:700 18px/1.2 'Bricolage Grotesque',Figtree,sans-serif;margin:0 0 12px}
+.tabs{display:flex;gap:4px;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{border:0;background:none;color:var(--mut);font:600 14px Figtree,sans-serif;padding:8px 16px;border-radius:7px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pri);color:var(--pri-ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:18px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th{font:600 12px Figtree,sans-serif;color:var(--mut);text-align:left;padding:6px 6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px;border-bottom:1px solid var(--line);vertical-align:middle}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%;min-width:0}
+input[type=number]{text-align:right}
+td input[type=text]{min-width:140px}
+.btn{font:600 14px Figtree,sans-serif;border-radius:8px;padding:9px 14px;border:1px solid var(--pri);background:var(--pri);color:var(--pri-ink);cursor:pointer}
+.btn.ghost{background:none;color:var(--pri)}
+.btn.x{border-color:var(--line);color:var(--mut);padding:6px 10px;background:none}
+.btn.x:hover{color:var(--bad);border-color:var(--bad)}
+.mut{color:var(--mut)}
+.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.split{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+.rlist{display:flex;flex-direction:column;gap:6px}
+.rlist button{text-align:left;border:1px solid var(--line);background:var(--surf);color:var(--ink);border-radius:9px;padding:10px 12px;font:500 14px Figtree,sans-serif;cursor:pointer}
+.rlist button[aria-current="true"]{border-color:var(--pri);box-shadow:inset 3px 0 0 var(--pri)}
+.rlist small{display:block;color:var(--mut);font-weight:400}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.fields label{font:600 12px Figtree,sans-serif;color:var(--mut);display:block;margin-bottom:4px}
+.line{display:grid;grid-template-columns:minmax(0,2fr) 90px 80px 120px 96px 40px;gap:6px;align-items:center;margin-bottom:6px}
+@media(max-width:560px){.line{grid-template-columns:1fr 70px 70px 40px}.line .lc,.line .lp{grid-column:1/4;text-align:left}}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.m{border:1px solid var(--line);border-radius:10px;padding:12px}
+.m b{display:block;font:700 22px 'Bricolage Grotesque',Figtree,sans-serif;font-variant-numeric:tabular-nums}
+.m span{font-size:13px;color:var(--mut)}
+.m.key{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
+.m.key span{color:var(--pri-ink);opacity:.85}
+.tag{display:inline-block;font:600 12px Figtree,sans-serif;padding:2px 8px;border-radius:99px}
+.tag.ok{background:var(--okbg);color:var(--ok)}.tag.bad{background:var(--badbg);color:var(--bad)}
+.warn{color:var(--bad);font-size:13px}
+.empty{padding:28px 12px;text-align:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Costeo de recetas</h1>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-ing" aria-selected="true" data-act="view" data-v="ing">Ingredientes</button>
+      <button role="tab" id="tab-rec" aria-selected="false" data-act="view" data-v="rec">Recetas</button>
+    </div>
+  </header>
+  <main id="app"></main>
+</div>
+<script>
+const F={g:1,kg:1000,ml:1,l:1000,un:1}, FAM={g:'m',kg:'m',ml:'v',l:'v',un:'u'}, UNITS=['g','kg','ml','l','un'];
+const money=n=>new Intl.NumberFormat('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:2}).format(isFinite(n)?n:0);
+const pct=n=>(isFinite(n)?n:0).toFixed(1).replace('.',',')+'%';
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function seed(){
+  const h=uid(),a=uid(),hu=uid(),m=uid(),l=uid();
+  return{view:'ing',sel:null,
+    ings:[
+      {id:h,name:'Harina 000',qty:1,unit:'kg',price:1200,waste:0},
+      {id:a,name:'Azúcar',qty:1,unit:'kg',price:1500,waste:0},
+      {id:hu,name:'Huevos (maple x30)',qty:30,unit:'un',price:9000,waste:5},
+      {id:m,name:'Manteca',qty:200,unit:'g',price:2800,waste:0},
+      {id:l,name:'Limón',qty:1,unit:'kg',price:1800,waste:35}],
+    recs:[{id:'r1',name:'Budín de limón',portions:10,extra:10,target:30,price:3500,
+      lines:[{ing:h,qty:250,unit:'g'},{ing:a,qty:200,unit:'g'},{ing:hu,qty:3,unit:'un'},{ing:m,qty:150,unit:'g'},{ing:l,qty:200,unit:'g'}]}]};
+}
+let S=(()=>{try{const r=localStorage.getItem('costeo-v1');if(r)return JSON.parse(r)}catch(e){}return seed()})();
+S.sel=S.sel||(S.recs[0]&&S.recs[0].id)||null;
+const save=()=>{try{localStorage.setItem('costeo-v1',JSON.stringify(S))}catch(e){}};
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?n:0};
+
+// ---- cálculo ----
+const cpb=i=>i.qty>0?i.price/(i.qty*F[i.unit])/(1-Math.min(i.waste,95)/100):0;
+const ing=id=>S.ings.find(x=>x.id===id);
+function lineCost(l){const i=ing(l.ing);if(!i)return null;if(FAM[i.unit]!==FAM[l.unit])return null;return l.qty*F[l.unit]*cpb(i)}
+function calc(r){
+  let sub=0,bad=false;r.lines.forEach(l=>{const c=lineCost(l);if(c===null)bad=true;else sub+=c});
+  const total=sub*(1+r.extra/100), per=r.portions>0?total/r.portions:0;
+  const sugg=r.target>0?per/(r.target/100):0, fc=r.price>0?per/r.price*100:0;
+  return{sub,total,per,sugg,fc,gain:r.price-per,bad};
+}
+
+// ---- vistas ----
+const app=document.getElementById('app');
+function render(){
+  document.getElementById('tab-ing').setAttribute('aria-selected',S.view==='ing');
+  document.getElementById('tab-rec').setAttribute('aria-selected',S.view==='rec');
+  app.innerHTML=S.view==='ing'?viewIng():viewRec();
+  if(S.view==='rec')updateRec();
+}
+function perUnitLabel(i){const f=FAM[i.unit];const c=cpb(i);return f==='m'?money(c*1000)+' / kg':f==='v'?money(c*1000)+' / l':money(c)+' / un'}
+function viewIng(){
+  const rows=S.ings.map(i=>`<tr>
+    <td><input type="text" value="${esc(i.name)}" data-b="ing:${i.id}:name" aria-label="Nombre"></td>
+    <td style="width:90px"><input type="number" step="any" min="0" value="${i.qty}" data-b="ing:${i.id}:qty" aria-label="Cantidad comprada"></td>
+    <td style="width:80px"><select data-b="ing:${i.id}:unit" aria-label="Unidad">${UNITS.map(u=>`<option ${u===i.unit?'selected':''}>${u}</option>`).join('')}</select></td>
+    <td style="width:120px"><input type="number" step="any" min="0" value="${i.price}" data-b="ing:${i.id}:price" aria-label="Precio pagado"></td>
+    <td style="width:90px"><input type="number" step="any" min="0" max="95" value="${i.waste}" data-b="ing:${i.id}:waste" aria-label="Merma"></td>
+    <td class="num" id="pu-${i.id}">${perUnitLabel(i)}</td>
+    <td style="width:50px"><button class="btn x" data-act="delIng" data-id="${i.id}" aria-label="Eliminar ${esc(i.name)}">✕</button></td></tr>`).join('');
+  return`<div class="card"><h2>Ingredientes</h2>
+  <p class="mut" style="margin-top:-6px">Cargá lo que comprás y cuánto pagaste. La merma (%) es lo que se pierde al limpiar o cortar, y se suma al costo real.</p>
+  <div class="scroll"><table><thead><tr><th>Nombre</th><th>Cantidad</th><th>Unidad</th><th>Precio pagado</th><th>Merma %</th><th class="num">Costo real</th><th></th></tr></thead>
+  <tbody>${rows||''}</tbody></table></div>
+  ${S.ings.length?'':'<div class="empty">Todavía no cargaste ingredientes. Agregá el primero.</div>'}
+  <p><button class="btn" data-act="addIng">Agregar ingrediente</button></p></div>`;
+}
+function viewRec(){
+  const list=S.recs.map(r=>`<button data-act="sel" data-id="${r.id}" aria-current="${r.id===S.sel}">${esc(r.name||'Sin nombre')}<small>${money(calc(r).per)} por porción</small></button>`).join('');
+  const r=S.recs.find(x=>x.id===S.sel);
+  return`<div class="split"><div><div class="rlist">${list}</div><p><button class="btn ghost" style="width:100%" data-act="addRec">Nueva receta</button></p></div>
+  <div class="card">${r?editor(r):'<div class="empty">Creá tu primera receta para ver su costo.</div>'}</div></div>`;
+}
+function editor(r){
+  const lines=r.lines.map((l,k)=>`<div class="line">
+    <select data-b="line:${k}:ing" aria-label="Ingrediente"><option value="">Elegí ingrediente</option>${S.ings.map(i=>`<option value="${i.id}" ${i.id===l.ing?'selected':''}>${esc(i.name)}</option>`).join('')}</select>
+    <input type="number" step="any" min="0" value="${l.qty}" data-b="line:${k}:qty" aria-label="Cantidad">
+    <select data-b="line:${k}:unit" aria-label="Unidad">${UNITS.map(u=>`<option ${u===l.unit?'selected':''}>${u}</option>`).join('')}</select>
+    <span class="num mut lp" id="lp-${k}"></span>
+    <span class="num lc" id="lc-${k}"></span>
+    <button class="btn x" data-act="delLine" data-k="${k}" aria-label="Quitar línea">✕</button></div>`).join('');
+  return`<div class="fields">
+    <div style="grid-column:span 2"><label for="rn">Nombre</label><input id="rn" type="text" value="${esc(r.name)}" data-b="rec:name"></div>
+    <div><label for="rp">Porciones</label><input id="rp" type="number" step="any" min="1" value="${r.portions}" data-b="rec:portions"></div>
+    <div><label for="re">Extras % (gas, envase)</label><input id="re" type="number" step="any" min="0" value="${r.extra}" data-b="rec:extra"></div>
+    <div><label for="rt">Food cost objetivo %</label><input id="rt" type="number" step="any" min="1" max="99" value="${r.target}" data-b="rec:target"></div>
+    <div><label for="rpr">Tu precio de venta</label><input id="rpr" type="number" step="any" min="0" value="${r.price}" data-b="rec:price"></div></div>
+  <h2>Ingredientes de la receta</h2>${lines||'<p class="mut">Agregá los ingredientes con sus cantidades.</p>'}
+  <p><button class="btn ghost" data-act="addLine">Agregar ingrediente</button> <button class="btn x" data-act="delRec" style="float:right">Eliminar receta</button></p>
+  <div id="sum"></div>`;
+}
+function updateRec(){
+  const r=S.recs.find(x=>x.id===S.sel);if(!r)return;
+  r.lines.forEach((l,k)=>{const el=document.getElementById('lc-'+k);if(!el)return;const c=lineCost(l);
+    const pe=document.getElementById('lp-'+k),ii=ing(l.ing);
+    if(pe)pe.textContent=ii&&c!==null?money(cpb(ii)*F[l.unit])+' / '+l.unit:'';
+    el.innerHTML=!l.ing?'':c===null?'<span class="warn">Unidad no compatible</span>':money(c)});
+  const c=calc(r),ok=r.price>0&&c.fc<=r.target;
+  document.getElementById('sum').innerHTML=`${c.bad?'<p class="warn">Hay líneas con unidades que no coinciden con el ingrediente (por ejemplo gramos de algo que se compra por unidad). No se suman al costo.</p>':''}
+  <div class="metrics">
+   <div class="m"><b>${money(c.total)}</b><span>Costo total de la tanda</span></div>
+   <div class="m key"><b>${money(c.per)}</b><span>Costo por porción</span></div>
+   <div class="m"><b>${money(c.sugg)}</b><span>Precio sugerido (a ${pct(r.target)} de food cost)</span></div>
+   <div class="m"><b>${r.price>0?pct(c.fc):'—'}</b><span>Food cost con tu precio ${r.price>0?`<br><span class="tag ${ok?'ok':'bad'}">${ok?'Dentro del objetivo':'Por encima del objetivo'}</span>`:''}</span></div>
+   <div class="m"><b>${r.price>0?money(c.gain):'—'}</b><span>Ganancia bruta por porción</span></div></div>`;
+  const rb=document.querySelector('.rlist [aria-current="true"] small');if(rb)rb.textContent=money(c.per)+' por porción';
+  const nb=document.querySelector('.rlist [aria-current="true"]');if(nb&&nb.firstChild)nb.firstChild.textContent=r.name||'Sin nombre';
+}
+
+// ---- eventos ----
+app.addEventListener('input',e=>{
+  const b=e.target.dataset.b;if(!b)return;const p=b.split(':');
+  if(p[0]==='ing'){const i=ing(p[1]);const f=p[2];i[f]=f==='name'?e.target.value:f==='unit'?e.target.value:num(e.target.value);
+    const pu=document.getElementById('pu-'+i.id);if(pu)pu.textContent=perUnitLabel(i)}
+  else{const r=S.recs.find(x=>x.id===S.sel);
+    if(p[0]==='rec'){r[p[1]]=p[1]==='name'?e.target.value:num(e.target.value)}
+    else{const l=r.lines[+p[1]];l[p[2]]=p[2]==='qty'?num(e.target.value):e.target.value;
+      if(p[2]==='ing'){const i=ing(l.ing);if(i&&FAM[l.unit]!==FAM[i.unit])l.unit=i.unit;save();render();return}}
+    updateRec()}
+  save();
+});
+app.addEventListener('click',e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;
+  if(a==='addIng')S.ings.push({id:uid(),name:'',qty:1,unit:'kg',price:0,waste:0});
+  else if(a==='delIng')S.ings=S.ings.filter(i=>i.id!==t.dataset.id);
+  else if(a==='sel')S.sel=t.dataset.id;
+  else if(a==='addRec'){const r={id:uid(),name:'Nueva receta',portions:1,extra:0,target:30,price:0,lines:[]};S.recs.push(r);S.sel=r.id}
+  else if(a==='delRec'){S.recs=S.recs.filter(r=>r.id!==S.sel);S.sel=S.recs[0]?S.recs[0].id:null}
+  else if(a==='addLine'){S.recs.find(r=>r.id===S.sel).lines.push({ing:'',qty:0,unit:'g'})}
+  else if(a==='delLine'){S.recs.find(r=>r.id===S.sel).lines.splice(+t.dataset.k,1)}
+  save();render();
+});
+document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('[data-v]');if(!t)return;S.view=t.dataset.v;save();render()});
+render();
+</script>
+</body>
+</html>
